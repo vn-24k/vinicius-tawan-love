@@ -1,7 +1,6 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import bgFooter from '../assets/atmosphere/bg-section-footer.jpg';
 
 export const Footer: React.FC = () => {
   const { t } = useLanguage();
@@ -10,21 +9,6 @@ export const Footer: React.FC = () => {
     <footer className="relative w-full text-white pt-20 pb-14 px-6 overflow-hidden">
       {/* Floating Golden Subtle Top Accent */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-[#d4a359]/35 to-transparent pointer-events-none z-10" />
-
-      {/* Footer Celestial Background with Seamless Vertical Dissolve */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none [mask-image:linear-gradient(to_bottom,transparent_0%,black_22%,black_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_22%,black_100%)]">
-        <img
-          src={bgFooter}
-          alt="Skyline da Ponte Estaiada em São Paulo e Wat Arun em Bangkok sob o Céu Estrelado"
-          className="w-full h-full object-cover object-[center_60%] filter brightness-[0.92] contrast-[1.12] saturate-[1.28]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent pointer-events-none" />
-      </div>
-
-      {/* Atmospheric Vertical Continuous Mist Overlay */}
-      <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-[#07050a] via-[#07050a]/60 to-transparent pointer-events-none z-[1]" />
-
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-36 bg-[#d4a359]/10 rounded-full blur-[120px] pointer-events-none z-0" />
 
       <div className="relative z-10 max-w-7xl mx-auto bg-black/55 backdrop-blur-md p-8 sm:p-12 rounded-3xl border border-[#d4a359]/30 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-[#d4a359]/20">

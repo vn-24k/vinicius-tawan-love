@@ -115,7 +115,7 @@ export const StarfieldCanvas: React.FC<{ intensity?: number }> = ({ intensity = 
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 pointer-events-none z-0 opacity-40 mix-blend-screen"
+      className="fixed inset-0 pointer-events-none z-0 opacity-35 mix-blend-screen"
     />
   );
 };
