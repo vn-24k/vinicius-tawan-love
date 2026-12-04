@@ -13,6 +13,23 @@
     color: #F5F2EB;
     overflow-x: hidden;
   }
+
+  /* Foco visível e consistente para navegação por teclado (acessibilidade) */
+  :focus-visible {
+    outline: 2px solid #E5B869;
+    outline-offset: 3px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 1px;
+  }
+
+  /* Seções alcançadas pelas âncoras do menu não ficam coladas no topo */
+  section[id],
+  [id='clima-fusos'] {
+    scroll-margin-top: 1rem;
+  }
 }
 
 /* Custom luxury scrollbar */
@@ -113,3 +130,22 @@
 .lp-7 { left: 34%; animation-duration: 24s; animation-delay: 14s; width: 5px; height: 7px; }
 .lp-8 { left: 68%; animation-duration: 21s; animation-delay: 16s; width: 7px; height: 9px; }
 
+
+/* Respeita a preferência do sistema por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lantern-particle {
+    display: none;
+  }
+}

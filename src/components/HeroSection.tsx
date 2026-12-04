@@ -1,8 +1,8 @@
-import React from 'react';
-import { Volume2, VolumeX, Heart, Compass, Languages, ArrowRight, Utensils, Sparkles, Plane } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX, Heart, Compass, Languages, ArrowRight, Utensils, Sparkles, Plane, Menu, X } from 'lucide-react';
 import { DualClockWeather } from './DualClockWeather';
 import { useLanguage } from '../context/LanguageContext';
-import heroCoupleImg from '../assets/hero-couple.jpg';
+import { heroCoupleImage } from '../data/images';
 
 interface HeroSectionProps {
   audioActive: boolean;
@@ -14,6 +14,41 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onToggleAudio
 }) => {
   const { lang, t, toggleLang } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  const navLinks = [
+    { href: '#historia', label: t.nav.history },
+    { href: '#clima-fusos', label: t.nav.weather },
+    { href: '#capitulos', label: t.nav.chapters },
+    { href: '#culinaria', label: t.nav.culinary },
+    { href: '#alquimia', label: t.nav.alchemy },
+    { href: '#votos', label: t.nav.vows },
+  ];
+
+  const closeMenu = useCallback((returnFocus = false) => {
+    setMenuOpen(false);
+    if (returnFocus) menuButtonRef.current?.focus();
+  }, []);
+
+  // Menu mobile: Escape fecha, foco vai para o primeiro link ao abrir,
+  // e o menu fecha se a tela passar para o layout desktop.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenu(true);
+    };
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onMq = () => mq.matches && closeMenu();
+    document.addEventListener('keydown', onKeyDown);
+    mq.addEventListener?.('change', onMq);
+    menuRef.current?.querySelector<HTMLAnchorElement>('a')?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      mq.removeEventListener?.('change', onMq);
+    };
+  }, [menuOpen, closeMenu]);
 
   return (
     <header className="relative w-full bg-transparent text-[#FAF8F5] overflow-hidden">
@@ -24,51 +59,55 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-[#d4a359]/35 to-transparent pointer-events-none z-20" />
 
       {/* Top Floating Temple Glass Navigation */}
-      <nav className="relative z-30 max-w-7xl mx-auto px-6 py-6 flex items-center justify-between border-b border-[#d4a359]/20 backdrop-blur-md bg-black/40">
+      <nav aria-label="Navegação principal" className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between gap-3 border-b border-[#d4a359]/20 backdrop-blur-md bg-black/40">
         {/* Monogram Crest */}
-        <div className="flex items-center space-x-3.5">
-          <div className="w-11 h-11 rotate-45 border border-[#d4a359] bg-[#140e24] text-[#e5b869] flex items-center justify-center shadow-lg transition-transform hover:rotate-90 duration-700">
+        <div className="flex items-center space-x-3.5 min-w-0 lg:shrink-0">
+          <div aria-hidden="true" className="w-11 h-11 shrink-0 rotate-45 border border-[#d4a359] bg-[#140e24] text-[#e5b869] flex items-center justify-center shadow-lg transition-transform hover:rotate-90 duration-700">
             <span className="-rotate-45 font-cinzel font-bold text-xs tracking-wider">V&T</span>
           </div>
-          <div>
-            <span className="font-cinzel font-bold tracking-[0.15em] text-sm text-white block">
+          <div className="min-w-0 lg:shrink-0">
+            <span className="font-cinzel font-bold tracking-[0.15em] text-sm text-white block truncate">
               VINICIUS & TAWAN
             </span>
-            <span className="text-[10px] font-mono tracking-[0.25em] text-[#d4a359] uppercase block">
+            <span className="text-[10px] font-mono tracking-[0.25em] text-[#d4a359] uppercase block truncate">
               SÃO PAULO ⇄ BANGKOK
             </span>
           </div>
         </div>
 
         {/* Center Navigation Links */}
-        <div className="hidden lg:flex items-center space-x-8 text-xs font-mono tracking-[0.2em] uppercase text-stone-300">
-          <a href="#historia" className="hover:text-[#d4a359] transition-colors">{t.nav.history}</a>
-          <a href="#clima-fusos" className="hover:text-[#d4a359] transition-colors">{t.nav.weather}</a>
-          <a href="#capitulos" className="hover:text-[#d4a359] transition-colors">{t.nav.chapters}</a>
-          <a href="#culinaria" className="hover:text-[#d4a359] transition-colors">{t.nav.culinary}</a>
-          <a href="#alquimia" className="hover:text-[#d4a359] transition-colors">{t.nav.alchemy}</a>
-          <a href="#votos" className="hover:text-[#d4a359] transition-colors">{t.nav.vows}</a>
-        </div>
+        <ul className="hidden lg:flex items-center space-x-8 text-xs font-mono tracking-[0.2em] uppercase text-stone-300">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className="hover:text-[#d4a359] transition-colors rounded-sm">{link.label}</a>
+            </li>
+          ))}
+        </ul>
 
         {/* Actions: Bilingual Toggle & Solo Piano */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* Language Switcher */}
           <button
+            type="button"
             onClick={toggleLang}
             title={lang === 'pt' ? 'Mudar para Tailandês (ภาษาไทย)' : 'Mudar para Português (Brasil)'}
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono font-medium bg-[#140e24] text-stone-200 border border-[#d4a359]/30 hover:border-[#d4a359] shadow-sm transition-all duration-300 group"
+            aria-label={lang === 'pt' ? 'Mudar idioma para Tailandês (ภาษาไทย)' : 'Mudar idioma para Português (Brasil)'}
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-xs font-mono font-medium bg-[#140e24] text-stone-200 border border-[#d4a359]/30 hover:border-[#d4a359] shadow-sm transition-all duration-300 group"
           >
-            <Languages className="w-3.5 h-3.5 text-[#d4a359] group-hover:rotate-180 transition-transform duration-500" />
-            <span className="font-semibold text-white">
+            <Languages aria-hidden="true" className="w-3.5 h-3.5 text-[#d4a359] group-hover:rotate-180 transition-transform duration-500" />
+            <span className="font-semibold text-white hidden sm:inline">
               {lang === 'pt' ? '🇹🇭 ภาษาไทย' : '🇧🇷 Português'}
             </span>
           </button>
 
           {/* Piano Soundtrack Toggle */}
           <button
+            type="button"
             onClick={onToggleAudio}
             title={audioActive ? 'Pausar Piano' : 'Ouvir Trilha Sonora de Piano (Erik Satie - Gymnopédie No. 1)'}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono transition-all duration-300 border shadow-md ${
+            aria-label={audioActive ? 'Pausar trilha sonora de piano' : 'Tocar trilha sonora de piano'}
+            aria-pressed={audioActive}
+            className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-xs font-mono transition-all duration-300 border shadow-md ${
               audioActive
                 ? 'bg-[#d4a359] text-[#090710] border-[#d4a359] font-bold'
                 : 'bg-[#140e24] text-[#d4a359] border-[#d4a359]/30 hover:border-[#d4a359]'
@@ -76,7 +115,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           >
             {audioActive ? (
               <>
-                <div className="flex items-end gap-0.5 h-3">
+                <div aria-hidden="true" className="flex items-end gap-0.5 h-3">
                   <span className="w-0.5 bg-[#090710] animate-[bounce_1s_infinite] h-2.5" />
                   <span className="w-0.5 bg-[#090710] animate-[bounce_1.2s_infinite_200ms] h-3" />
                   <span className="w-0.5 bg-[#090710] animate-[bounce_0.8s_infinite_400ms] h-2" />
@@ -95,6 +134,41 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </>
             )}
           </button>
+
+          {/* Botão do menu mobile (hamburger) */}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="menu-mobile"
+            aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+            className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full bg-[#140e24] text-[#d4a359] border border-[#d4a359]/30 hover:border-[#d4a359] transition-colors"
+          >
+            {menuOpen ? <X aria-hidden="true" className="w-5 h-5" /> : <Menu aria-hidden="true" className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Painel do menu mobile */}
+        <div
+          id="menu-mobile"
+          ref={menuRef}
+          hidden={!menuOpen}
+          className="lg:hidden absolute top-full left-0 right-0 z-40 border-b border-[#d4a359]/30 bg-[#07050a]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.8)]"
+        >
+          <ul className="flex flex-col px-6 py-4 text-sm font-mono tracking-[0.2em] uppercase text-stone-200">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  onClick={() => closeMenu()}
+                  className="block py-3 border-b border-[#d4a359]/10 last:border-b-0 hover:text-[#d4a359] transition-colors"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </nav>
 
@@ -113,7 +187,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
             {t.hero.liveConnection}
           </span>
-          <span className="text-[11px] font-mono text-stone-400 hidden md:inline-block">
+          <span className="text-[11px] font-mono text-stone-300 hidden md:inline-block">
             LAT: 23° S ⇄ 13° N • FUSO: 10H • 16.540 KM
           </span>
         </div>
@@ -180,9 +254,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {/* Photo Frame */}
               <div className="relative w-full h-[420px] sm:h-[480px] lg:h-[520px] rounded-[1.8rem] overflow-hidden bg-black/80">
                 <img
-                  src={heroCoupleImg}
+                  src={heroCoupleImage.src}
+                  srcSet={heroCoupleImage.srcSet}
+                  sizes="(min-width: 1024px) 480px, 100vw"
+                  width={heroCoupleImage.width}
+                  height={heroCoupleImage.height}
                   alt="Vinicius Silva e Tawan Kannika"
                   loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   className="w-full h-full object-cover object-[center_25%] transition-transform duration-1000 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#07050b] via-transparent to-black/25" />

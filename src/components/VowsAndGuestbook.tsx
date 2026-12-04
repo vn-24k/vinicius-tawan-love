@@ -1,42 +1,27 @@
-import React, { useState } from 'react';
-import { Send, Sparkles, MessageSquareQuote } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import React, { useEffect, useState } from 'react';
+import { Send, MessageSquareQuote } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import seedNotes from '../data/guestbook.json';
+import {
+  GuestNote,
+  LIMITS,
+  MAX_STORED_NOTES,
+  loadStoredNotes,
+  saveStoredNotes,
+} from '../lib/guestbookStorage';
 
-interface Note {
-  id: number;
-  author: string;
-  location: string;
-  text: string;
-  date: string;
-}
+const SEED_NOTES = seedNotes as GuestNote[];
 
 export const VowsAndGuestbook: React.FC = () => {
   const { lang, t } = useLanguage();
 
-  const [notes, setNotes] = useState<Note[]>([
-    {
-      id: 1,
-      author: 'Família Silva',
-      location: 'São Paulo, Brasil',
-      text: 'O amor de vocês é uma bênção cósmica. Que o calor de São Paulo e a serenidade de Bangkok abençoem cada dia dessa união eterna!',
-      date: 'Hoje'
-    },
-    {
-      id: 2,
-      author: 'Kannika Family',
-      location: 'Bangkok, Tailândia',
-      text: 'ยินดีด้วยจากใจ ขอให้ความรักของทั้งสองคนมั่นคงและเต็มไปด้วยความสุขตลอดไป (Felicidades de coração, que o amor seja sempre firme e repleto de paz!)',
-      date: 'Hoje'
-    },
-    {
-      id: 3,
-      author: 'Amigos Transcontinentais',
-      location: 'GRU ⇄ BKK',
-      text: '16.540 km só tornam essa história ainda mais grandiosa e inesquecível. Estamos ansiosos para celebrar nos dois continentes!',
-      date: 'Hoje'
-    }
-  ]);
+  // Mensagens deixadas pelos visitantes (salvas no localStorage deste navegador)
+  const [storedNotes, setStoredNotes] = useState<GuestNote[]>(loadStoredNotes);
+  const notes = [...storedNotes, ...SEED_NOTES];
+
+  useEffect(() => {
+    saveStoredNotes(storedNotes);
+  }, [storedNotes]);
 
   const [authorInput, setAuthorInput] = useState('');
   const [locationInput, setLocationInput] = useState('');
@@ -49,22 +34,28 @@ export const VowsAndGuestbook: React.FC = () => {
 
     setIsSubmitting(true);
 
-    confetti({
-      particleCount: 80,
-      spread: 70,
-      origin: { y: 0.7 },
-      colors: ['#d4a359', '#F43F5E', '#FFFFFF', '#F59E0B']
-    });
+    // canvas-confetti é carregado sob demanda (fora do bundle inicial)
+    import('canvas-confetti').then(({ default: confetti }) =>
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.7 },
+        colors: ['#d4a359', '#F43F5E', '#FFFFFF', '#F59E0B'],
+        disableForReducedMotion: true,
+      })
+    );
 
-    const newNote: Note = {
+    const newNote: GuestNote = {
       id: Date.now(),
-      author: authorInput.trim(),
-      location: locationInput.trim() || (lang === 'th' ? 'บราซิล ⇄ ไทย' : 'Brasil ⇄ Tailândia'),
-      text: msgInput.trim(),
-      date: lang === 'th' ? 'เมื่อสักครู่' : 'Agora mesmo'
+      author: authorInput.trim().slice(0, LIMITS.author),
+      location:
+        locationInput.trim().slice(0, LIMITS.location) ||
+        (lang === 'th' ? 'บราซิล ⇄ ไทย' : 'Brasil ⇄ Tailândia'),
+      text: msgInput.trim().slice(0, LIMITS.text),
+      createdAt: new Date().toISOString(),
     };
 
-    setNotes([newNote, ...notes]);
+    setStoredNotes((prev) => [newNote, ...prev].slice(0, MAX_STORED_NOTES));
     setAuthorInput('');
     setLocationInput('');
     setMsgInput('');
@@ -84,7 +75,7 @@ export const VowsAndGuestbook: React.FC = () => {
             {t.vows.badge}
           </span>
           <span className="w-12 h-px bg-[#d4a359]/30" />
-          <span className="text-xs font-mono text-stone-400">
+          <span className="text-xs font-mono text-stone-300">
             {t.vows.subBadge}
           </span>
         </div>
@@ -103,7 +94,7 @@ export const VowsAndGuestbook: React.FC = () => {
           <div className="relative rounded-2xl bg-black/60 backdrop-blur-md border border-amber-500/40 p-8 shadow-[0_20px_50px_rgba(0,0,0,0.6)] group hover:border-amber-400 transition-all duration-500">
             <div className="flex items-center justify-between pb-4 border-b border-[#d4a359]/20 mb-6">
               <div className="flex items-center space-x-2">
-                <span className="text-xl">🇧🇷</span>
+                <span className="text-xl" aria-hidden="true">🇧🇷</span>
                 <span className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 font-bold">
                   {t.vows.viniciusTitle}
                 </span>
@@ -125,7 +116,7 @@ export const VowsAndGuestbook: React.FC = () => {
           <div className="relative rounded-2xl bg-black/60 backdrop-blur-md border border-[#d4a359]/40 p-8 shadow-[0_20px_50px_rgba(0,0,0,0.6)] group hover:border-[#d4a359] transition-all duration-500">
             <div className="flex items-center justify-between pb-4 border-b border-[#d4a359]/20 mb-6">
               <div className="flex items-center space-x-2">
-                <span className="text-xl">🇹🇭</span>
+                <span className="text-xl" aria-hidden="true">🇹🇭</span>
                 <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#d4a359] font-bold">
                   {t.vows.tawanTitle}
                 </span>
@@ -156,7 +147,7 @@ export const VowsAndGuestbook: React.FC = () => {
                 {t.vows.muralSubtitle}
               </p>
             </div>
-            <span className="text-xs font-mono text-[#d4a359] bg-[#1a122e] px-3.5 py-1.5 rounded-full border border-[#d4a359]/30 self-start sm:self-auto font-bold">
+            <span aria-live="polite" className="text-xs font-mono text-[#d4a359] bg-[#1a122e] px-3.5 py-1.5 rounded-full border border-[#d4a359]/30 self-start sm:self-auto font-bold">
               {notes.length} {t.vows.registeredCount}
             </span>
           </div>
@@ -164,29 +155,33 @@ export const VowsAndGuestbook: React.FC = () => {
           {/* Form */}
           <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-8">
             <div className="sm:col-span-4">
-              <label className="block text-[11px] font-mono text-[#d4a359] uppercase tracking-wider mb-1">
+              <label htmlFor="recado-nome" className="block text-[11px] font-mono text-[#d4a359] uppercase tracking-wider mb-1">
                 {t.vows.nameLabel}
               </label>
               <input
                 type="text"
                 required
+                id="recado-nome"
+                maxLength={LIMITS.author}
                 placeholder={t.vows.namePlaceholder}
                 value={authorInput}
                 onChange={(e) => setAuthorInput(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#07050a] border border-[#d4a359]/30 text-white placeholder-stone-500 text-xs focus:outline-none focus:border-[#d4a359] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#07050a] border border-[#d4a359]/30 text-white placeholder-stone-400 text-xs focus:outline-none focus:border-[#d4a359] focus:ring-2 focus:ring-[#E5B869]/50 transition-colors"
               />
             </div>
 
             <div className="sm:col-span-3">
-              <label className="block text-[11px] font-mono text-[#d4a359] uppercase tracking-wider mb-1">
+              <label htmlFor="recado-origem" className="block text-[11px] font-mono text-[#d4a359] uppercase tracking-wider mb-1">
                 {t.vows.originLabel}
               </label>
               <input
                 type="text"
+                id="recado-origem"
+                maxLength={LIMITS.location}
                 placeholder={t.vows.originPlaceholder}
                 value={locationInput}
                 onChange={(e) => setLocationInput(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#07050a] border border-[#d4a359]/30 text-white placeholder-stone-500 text-xs focus:outline-none focus:border-[#d4a359] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#07050a] border border-[#d4a359]/30 text-white placeholder-stone-400 text-xs focus:outline-none focus:border-[#d4a359] focus:ring-2 focus:ring-[#E5B869]/50 transition-colors"
               />
             </div>
 
@@ -202,37 +197,39 @@ export const VowsAndGuestbook: React.FC = () => {
             </div>
 
             <div className="sm:col-span-12">
-              <label className="block text-[11px] font-mono text-[#d4a359] uppercase tracking-wider mb-1">
+              <label htmlFor="recado-mensagem" className="block text-[11px] font-mono text-[#d4a359] uppercase tracking-wider mb-1">
                 {t.vows.messageLabel}
               </label>
               <textarea
                 required
                 rows={2}
+                id="recado-mensagem"
+                maxLength={LIMITS.text}
                 placeholder={t.vows.messagePlaceholder}
                 value={msgInput}
                 onChange={(e) => setMsgInput(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#07050a] border border-[#d4a359]/30 text-white placeholder-stone-500 text-xs focus:outline-none focus:border-[#d4a359] transition-colors resize-none"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#07050a] border border-[#d4a359]/30 text-white placeholder-stone-400 text-xs focus:outline-none focus:border-[#d4a359] focus:ring-2 focus:ring-[#E5B869]/50 transition-colors resize-none"
               />
             </div>
           </form>
 
           {/* List of Messages */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <ul aria-label={t.vows.muralTitle} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {notes.map((note) => (
-              <div
+              <li
                 key={note.id}
                 className="p-5 rounded-xl bg-black/50 backdrop-blur-sm border border-[#d4a359]/25 flex flex-col justify-between hover:border-[#d4a359]/60 transition-all shadow-md"
               >
-                <p className="text-xs text-stone-200/90 font-sans leading-relaxed mb-4">
+                <p className="text-xs text-stone-200/90 font-sans leading-relaxed mb-4 break-words whitespace-pre-line">
                   "{note.text}"
                 </p>
-                <div className="pt-3 border-t border-[#d4a359]/15 flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-white font-cinzel font-bold">{note.author}</span>
-                  <span className="text-[#d4a359]/80">{note.location}</span>
+                <div className="pt-3 border-t border-[#d4a359]/15 flex items-center justify-between gap-2 text-[11px] font-mono">
+                  <span className="text-white font-cinzel font-bold break-words min-w-0">{note.author}</span>
+                  <span className="text-[#d4a359]/80 break-words min-w-0 text-right">{note.location}</span>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </section>

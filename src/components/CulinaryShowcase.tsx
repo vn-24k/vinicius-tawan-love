@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { Utensils, Heart, ChevronLeft, ChevronRight, Sparkles, Flame, Star } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import dishesData from '../data/dishes.json';
+import { getDishImage } from '../data/images';
 
 interface Dish {
   id: number;
@@ -12,6 +14,7 @@ interface Dish {
   category: 'Paulistano' | 'Tailandês' | 'Doces & Sobremesas';
   badgePt: string;
   badgeTh: string;
+  /** Nome do arquivo em public/dishes (sem extensão) */
   image: string;
   descPt: string;
   descTh: string;
@@ -26,192 +29,16 @@ interface Dish {
   initialLikes: number;
 }
 
+const dishes = dishesData as Dish[];
+
 export const CulinaryShowcase: React.FC = () => {
   const { lang, t } = useLanguage();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
-  const [likes, setLikes] = useState<{ [key: number]: number }>({
-    1: 42, 2: 56, 3: 38, 4: 49, 5: 64, 6: 51, 7: 35, 8: 62, 9: 77, 10: 89
-  });
+  const [likes, setLikes] = useState<{ [key: number]: number }>(() =>
+    Object.fromEntries(dishes.map((d) => [d.id, d.initialLikes]))
+  );
   const [likedDishes, setLikedDishes] = useState<{ [key: number]: boolean }>({});
-
-  const dishes: Dish[] = [
-    {
-      id: 1,
-      country: 'BR',
-      flag: '🇧🇷',
-      namePt: 'Feijoada Completa da Pauliceia',
-      nameTh: 'เฟโจอาดาสูตรเซาเปาโลดั้งเดิม',
-      category: 'Paulistano',
-      badgePt: 'Almoço Tradicional de Sábado',
-      badgeTh: 'มื้อกลางวันวันเสาร์สุดคลาสสิก',
-      image: '/dishes/feijoada.jpg',
-      descPt: 'Feijão preto cozido lentamente em caldeirão de ferro com carnes nobres selecionadas, servido com arroz branco, couve refogada no alho dourado, fatias de laranja e farofa amanteigada.',
-      descTh: 'สตูถั่วดำเคี่ยวช้าๆ ในหม้อเหล็กโบราณพร้อมเนื้อคัดพิเศษ เสิร์ฟพร้อมข้าวสวย คะน้าผัดกระเทียม ส้มสด และฟารอฟาหอมเนย',
-      coupleNotePt: 'Vinicius mal pode esperar para reunir a família inteira em São Paulo e apresentar o calor da feijoada brasileira à Tawan.',
-      coupleNoteTh: 'วินิซิอุสรอคอยที่จะชวนครอบครัวมาพร้อมหน้าในเซาเปาโลเพื่อแนะนำรสชาติเฟโจอาดาที่อบอุ่นให้ตะวันได้ลิ้มลอง',
-      profile: { comfort: 10, flavor: 10, spicy: 2 },
-      initialLikes: 42
-    },
-    {
-      id: 2,
-      country: 'TH',
-      flag: '🇹🇭',
-      namePt: 'Pad Thai Kung Mae Nam',
-      nameTh: 'ผัดไทยกุ้งแม่น้ำ',
-      nativeName: 'ผัดไทยกุ้งแม่น้ำ',
-      category: 'Tailandês',
-      badgePt: 'A Joia das Ruas de Bangkok',
-      badgeTh: 'สุดยอดอาหารริมทางกรุงเทพฯ',
-      image: '/dishes/pad_thai.jpg',
-      descPt: 'Noodles artesanais de arroz salteados em alta temperatura no wok com camarões graúdos do rio, tofu fresco, broto de feijão, tamarindo agridoce e amendoim torrado.',
-      descTh: 'ก๋วยเตี๋ยวเส้นจันทน์ผัดในกระทะเหล็กร้อนจัด กุ้งแม่น้ำตัวโต เต้าหู้ ถั่วงอก น้ำซอสมะขามเปียกหวานอมเปรี้ยว โรยถั่วลิสงคั่วบด',
-      coupleNotePt: 'Tawan prometeu levar Vinicius ao seu quiosque histórico favorito às margens do Rio Chao Phraya para provar o verdadeiro Pad Thai.',
-      coupleNoteTh: 'ตะวันสัญญาว่าจะพาวินิซิอุสไปนั่งทานผัดไทยร้านโปรดริมแม่น้ำเจ้าพระยา เพื่อสัมผัสรสชาติต้นตำรับที่แท้จริง',
-      profile: { comfort: 9, flavor: 10, spicy: 5 },
-      initialLikes: 56
-    },
-    {
-      id: 3,
-      country: 'BR',
-      flag: '🇧🇷',
-      namePt: 'Pão de Queijo & Café Mogiana',
-      nameTh: 'ขนมปังชีสปาวจิกีโจ้ & กาแฟเปาลิสตา',
-      category: 'Paulistano',
-      badgePt: 'O Despertar Afetuoso',
-      badgeTh: 'อาหารเช้าแห่งความอบอุ่น',
-      image: '/dishes/pao_de_queijo.jpg',
-      descPt: 'Polvilho artesanal com queijo curado, crocante por fora e macio por dentro, servido quentinho acompanhado de café expresso especial da Mantiqueira paulista.',
-      descTh: 'ขนมปังแป้งมันสำปะหลังชีสบราซิลแท้ กรอบนอกนุ่มหนึบใน อบใหม่ๆ ทานคู่กับกาแฟคั่วบดหอมกรุ่นจากเซาเปาโล',
-      coupleNotePt: 'O café da manhã perfeito nas manhãs ensolaradas em que os fusos horários finalmente dão lugar a um mesmo despertar.',
-      coupleNoteTh: 'มื้อเช้าที่สมบูรณ์แบบในวันที่ทั้งสองตื่นนอนพร้อมกันใต้แสงแดดอันอบอุ่น',
-      profile: { comfort: 10, flavor: 9, sweet: 2 },
-      initialLikes: 38
-    },
-    {
-      id: 4,
-      country: 'TH',
-      flag: '🇹🇭',
-      namePt: 'Tom Yum Goong',
-      nameTh: 'ต้มยำกุ้งน้ำข้น',
-      nativeName: 'ต้มยำกุ้ง',
-      category: 'Tailandês',
-      badgePt: 'A Sopa Mais Aromática da Ásia',
-      badgeTh: 'ต้มยำกุ้งรสเลิศระดับโลก',
-      image: '/dishes/tom_yum.jpg',
-      descPt: 'Caldo perfumado e elétrico com capim-limão, folhas de kaffir, galanga tailandesa, pimentas frescas, cogumelos e camarões suculentos com toque cítrico de lima.',
-      descTh: 'ซุปสมุนไพรหอมกรุ่น ทั้งตะไคร้ ใบมะกรูด ข่าแก่ พริกขี้หนูสวนสด เห็ดฟาง และกุ้งสดเนื้อแน่น รสชาติจัดจ้านถึงใจ',
-      coupleNotePt: 'Um festival de aromas exóticos que Tawan considera a essência da culinária de sua terra natal.',
-      coupleNoteTh: 'มนต์เสน่ห์แห่งสมุนไพรไทยที่ตะวันภูมิใจนำเสนอให้เป็นตัวแทนรสชาติอันทรงพลังของบ้านเกิด',
-      profile: { comfort: 9, flavor: 10, spicy: 8 },
-      initialLikes: 49
-    },
-    {
-      id: 5,
-      country: 'BR',
-      flag: '🇧🇷',
-      namePt: 'Coxinha Cremosa com Catupiry',
-      nameTh: 'โคชินญาไก่ฉีกครีมชีส',
-      category: 'Paulistano',
-      badgePt: 'A Glória dos Lanches de SP',
-      badgeTh: 'ของว่างยอดนิยมแห่งเซาเปาโล',
-      image: '/dishes/coxinha.jpg',
-      descPt: 'Massa aveludada recheada com peito de frango delicadamente desfiado e temperado, generosa camada de Catupiry legítimo, empanada e frita até a perfeição dourada.',
-      descTh: 'แป้งนุ่มเนียนสอดไส้อกไก่ฉีกปรุงรสและชีสคาตูปีรีแท้ ชุบเกล็ดขนมปังทอดกรอบสีทองอร่าม',
-      coupleNotePt: 'O primeiro petisco paulistano que Vinicius quer colocar nas mãos de Tawan assim que ela descer do voo!',
-      coupleNoteTh: 'ของว่างอย่างแรกที่วินิซิอุสอยากยื่นให้ตะวันได้ชิมทันทีที่ก้าวออกจากสนามบินกัวรูลโฮส!',
-      profile: { comfort: 10, flavor: 10, spicy: 1 },
-      initialLikes: 64
-    },
-    {
-      id: 6,
-      country: 'TH',
-      flag: '🇹🇭',
-      namePt: 'Khao Soi Gai',
-      nameTh: 'ข้าวซอยไก่แม่สาย',
-      nativeName: 'ข้าวซอยไก่',
-      category: 'Tailandês',
-      badgePt: 'Noodles no Curry Dourado',
-      badgeTh: 'ข้าวซอยไก่รสละมุน',
-      image: '/dishes/khao_soi.jpg',
-      descPt: 'Sopa aveludada de curry com leite de coco cremoso, macarrão de ovo macio, coxa de frango desmanchando e coberta por crocantes ninhos de noodles fritos com chalotas.',
-      descTh: 'แกงกะหรี่กะทิหอมนวล เส้นบะหมี่ไข่เหนียวนุ่ม น่องไก่ตุ๋นเปื่อย ท็อปด้วยหมี่กรอบ หอมแดง และมะนาวสด',
-      coupleNotePt: 'O prato reconfortante predileto de Tawan para os dias em que a saudade aperta e pede um abraço no prato.',
-      coupleNoteTh: 'เมนูปลอบประโลมใจอันดับหนึ่งของตะวัน ในวันที่ความคิดถึงต้องการอ้อมกอดอุ่นๆ',
-      profile: { comfort: 10, flavor: 10, spicy: 6 },
-      initialLikes: 51
-    },
-    {
-      id: 7,
-      country: 'BR',
-      flag: '🇧🇷',
-      namePt: 'Pastel de Feira & Caldo de Cana',
-      nameTh: 'ปาสแตลทอดกรอบ & น้ำอ้อยมะนาว',
-      category: 'Paulistano',
-      badgePt: 'Patrimônio Matinal de São Paulo',
-      badgeTh: 'วิถีตลาดนัดวันอาทิตย์เซาเปาโล',
-      image: '/dishes/pastel.jpg',
-      descPt: 'Pastel crocante e cheio de bolhas estaladiças frito na hora com recheio fumegante, acompanhado do clássico caldo de cana geladíssimo batido com gotas de limão.',
-      descTh: 'พายทอดกรอบพองฟู ไส้เนื้อสับหรือชีสร้อนๆ ทานคู่กับน้ำอ้อยคั้นสดเย็นเฉียบบีบมะนาวตัดรส',
-      coupleNotePt: 'Um passeio clássico pelas feiras livres de domingo de São Paulo que o casal planeja vivenciar juntos.',
-      coupleNoteTh: 'กิจกรรมเดินตลาดนัดเช้าวันอาทิตย์สุดคลาสสิกที่ทั้งสองวางแผนจะเดินจูงมือไปด้วยกัน',
-      profile: { comfort: 9, flavor: 9, sweet: 7 },
-      initialLikes: 35
-    },
-    {
-      id: 8,
-      country: 'TH',
-      flag: '🇹🇭',
-      namePt: 'Massaman Curry',
-      nameTh: 'แกงมัสมั่นเนื้อน่องลาย',
-      nativeName: 'มัสมั่น',
-      category: 'Tailandês',
-      badgePt: 'Eleito Prato Nº 1 do Mundo',
-      badgeTh: 'แกงมัสมั่นยอดเยี่ยมระดับโลก',
-      image: '/dishes/massaman.jpg',
-      descPt: 'Curry aromático e encorpado com canela, cardamomo, anis estrelado, batatas aveludadas, castanhas de caju e carne cozida lentamente por horas.',
-      descTh: 'แกงกะหรี่เครื่องเทศหอมหวาน อบเชย ลูกกระวาน มันฝรั่งเนื้อเนียน เม็ดมะม่วงหิมพานต์ และเนื้อตุ๋นเปื่อยนุ่ม',
-      coupleNotePt: 'Uma sinfonia de sabores complexos que expressa a paciência e a riqueza da cultura do Reino da Tailândia.',
-      coupleNoteTh: 'ความลงตัวของเครื่องเทศที่สะท้อนถึงความประณีตและความลึกซึ้งของวัฒนธรรมไทย',
-      profile: { comfort: 10, flavor: 10, spicy: 4 },
-      initialLikes: 62
-    },
-    {
-      id: 9,
-      country: 'BR',
-      flag: '🇧🇷',
-      namePt: 'Brigadeiro Gourmet & Beijinho',
-      nameTh: 'บริกาเดโรช็อกโกแลต & เบจินโญมะพร้าว',
-      category: 'Doces & Sobremesas',
-      badgePt: 'O Doce Oficial do Afeto',
-      badgeTh: 'ขนมหวานแทนใจแห่งบราซิล',
-      image: '/dishes/brigadeiro.jpg',
-      descPt: 'Leite condensado reduzido lentamente com cacau fino e manteiga nobre, enrolado à mão com granulados crocantes de chocolate e beijinho de coco fresco ralado.',
-      descTh: 'นมข้นหวานกวนช้าๆ กับโกโก้ชั้นเลิศและเนย ปั้นกลมคลุกเกล็ดช็อกโกแลตแท้ และขนมเบจินโญมะพร้าวขูดหวานหอม',
-      coupleNotePt: 'O símbolo de carinho doce com que Vinicius vai presentear Tawan para marcar cada aniversário e reencontro.',
-      coupleNoteTh: 'ขนมหวานที่วินิซิอุสจะมอบให้ตะวันในทุกวันครบรอบและทุกครั้งที่ได้กลับมาพบกัน',
-      profile: { comfort: 10, flavor: 10, sweet: 10 },
-      initialLikes: 77
-    },
-    {
-      id: 10,
-      country: 'TH',
-      flag: '🇹🇭',
-      namePt: 'Mango Sticky Rice',
-      nameTh: 'ข้าวเหนียวมะม่วงน้ำดอกไม้',
-      nativeName: 'ข้าวเหนียวมะม่วง',
-      category: 'Doces & Sobremesas',
-      badgePt: 'A Doçura Dourada de Bangkok',
-      badgeTh: 'ของหวานยอดนิยมอันดับหนึ่ง',
-      image: '/dishes/mango_sticky_rice.jpg',
-      descPt: 'Arroz glutinoso morno temperado com leite de coco espesso e sal marinho equilibrado, servido com fatias suculentas de manga Nam Dok Mai doce e sementes de gergelim.',
-      descTh: 'ข้าวเหนียวมูนกะทิหวานมัน หอมใบเตย เสิร์ฟเคียงมะม่วงน้ำดอกไม้สุกสีทองฉ่ำหวาน โรยถั่วทองกรุบกรอบ',
-      coupleNotePt: 'A sobremesa que ambos amam em uníssono, comemorando que o amor é a fruta mais doce da vida.',
-      coupleNoteTh: 'ของหวานที่ทั้งสองคนรักตรงกันอย่างไม่มีข้อสงสัย เพราะความรักคือสิ่งที่หอมหวานที่สุดในชีวิต',
-      profile: { comfort: 10, flavor: 10, sweet: 9 },
-      initialLikes: 89
-    }
-  ];
 
   const handleScroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -266,6 +93,7 @@ export const CulinaryShowcase: React.FC = () => {
           {/* Navigation Controls */}
           <div className="flex items-center space-x-3">
             <button
+              type="button"
               onClick={() => handleScroll('left')}
               aria-label="Rolar para esquerda"
               className="w-11 h-11 rounded-full border border-[#d4a359]/40 bg-[#140e24]/80 hover:bg-[#d4a359] hover:text-[#090710] text-[#d4a359] flex items-center justify-center transition-all duration-300 shadow-lg"
@@ -273,6 +101,7 @@ export const CulinaryShowcase: React.FC = () => {
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
+              type="button"
               onClick={() => handleScroll('right')}
               aria-label="Rolar para direita"
               className="w-11 h-11 rounded-full border border-[#d4a359]/40 bg-[#140e24]/80 hover:bg-[#d4a359] hover:text-[#090710] text-[#d4a359] flex items-center justify-center transition-all duration-300 shadow-lg"
@@ -285,6 +114,8 @@ export const CulinaryShowcase: React.FC = () => {
         {/* Filter Pills */}
         <div className="flex items-center gap-2 mb-10 overflow-x-auto pb-2 text-xs font-mono">
           <button
+            type="button"
+            aria-pressed={selectedFilter === 'all'}
             onClick={() => setSelectedFilter('all')}
             className={`px-5 py-2 rounded-full whitespace-nowrap transition-all border ${
               selectedFilter === 'all'
@@ -295,6 +126,8 @@ export const CulinaryShowcase: React.FC = () => {
             {t.culinary.filterAll}
           </button>
           <button
+            type="button"
+            aria-pressed={selectedFilter === 'BR'}
             onClick={() => setSelectedFilter('BR')}
             className={`px-5 py-2 rounded-full whitespace-nowrap transition-all flex items-center gap-2 border ${
               selectedFilter === 'BR'
@@ -302,10 +135,12 @@ export const CulinaryShowcase: React.FC = () => {
                 : 'bg-[#140e24] text-stone-300 border-[#d4a359]/30 hover:border-[#d4a359]'
             }`}
           >
-            <span>🇧🇷</span>
+            <span aria-hidden="true">🇧🇷</span>
             <span>{t.culinary.filterSP}</span>
           </button>
           <button
+            type="button"
+            aria-pressed={selectedFilter === 'TH'}
             onClick={() => setSelectedFilter('TH')}
             className={`px-5 py-2 rounded-full whitespace-nowrap transition-all flex items-center gap-2 border ${
               selectedFilter === 'TH'
@@ -313,10 +148,12 @@ export const CulinaryShowcase: React.FC = () => {
                 : 'bg-[#140e24] text-stone-300 border-[#d4a359]/30 hover:border-[#d4a359]'
             }`}
           >
-            <span>🇹🇭</span>
+            <span aria-hidden="true">🇹🇭</span>
             <span>{t.culinary.filterBKK}</span>
           </button>
           <button
+            type="button"
+            aria-pressed={selectedFilter === 'sweet'}
             onClick={() => setSelectedFilter('sweet')}
             className={`px-5 py-2 rounded-full whitespace-nowrap transition-all flex items-center gap-2 border ${
               selectedFilter === 'sweet'
@@ -324,7 +161,7 @@ export const CulinaryShowcase: React.FC = () => {
                 : 'bg-[#140e24] text-stone-300 border-[#d4a359]/30 hover:border-[#d4a359]'
             }`}
           >
-            <span>✨</span>
+            <span aria-hidden="true">✨</span>
             <span>{t.culinary.filterSweet}</span>
           </button>
         </div>
@@ -332,6 +169,9 @@ export const CulinaryShowcase: React.FC = () => {
         {/* Horizontal Carousel Track */}
         <div
           ref={scrollRef}
+          role="region"
+          aria-label="Carrossel de pratos"
+          tabIndex={0}
           className="flex space-x-6 overflow-x-auto pb-8 pt-2 scrollbar-none snap-x snap-mandatory"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
@@ -342,6 +182,7 @@ export const CulinaryShowcase: React.FC = () => {
             const badge = lang === 'th' ? dish.badgeTh : dish.badgePt;
             const desc = lang === 'th' ? dish.descTh : dish.descPt;
             const coupleNote = lang === 'th' ? dish.coupleNoteTh : dish.coupleNotePt;
+            const dishImg = getDishImage(dish.image);
 
             return (
               <div
@@ -351,9 +192,12 @@ export const CulinaryShowcase: React.FC = () => {
                 {/* Real Food Photography Banner with Exact Food Depiction */}
                 <div className="relative w-full h-48 overflow-hidden bg-black/60 border-b border-[#d4a359]/20">
                   <img
-                    src={dish.image}
+                    src={dishImg.src}
+                    srcSet={dishImg.srcSet}
+                    sizes="(min-width: 640px) 360px, 320px"
                     alt={name}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#18112a] via-transparent to-black/50" />
@@ -368,7 +212,10 @@ export const CulinaryShowcase: React.FC = () => {
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => handleToggleLike(dish.id)}
+                      aria-pressed={isLiked}
+                      aria-label={`${isLiked ? 'Remover curtida de' : 'Curtir'} ${name} (${currentLikes} curtidas)`}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono backdrop-blur-md transition-all duration-300 border ${
                         isLiked
                           ? 'bg-rose-600 text-white border-rose-400 shadow-md'
