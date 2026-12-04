@@ -22,7 +22,7 @@ export const Footer: React.FC = () => {
                 VINICIUS & TAWAN
               </span>
             </div>
-            <p className="text-xs text-stone-400 font-sans max-w-sm leading-relaxed">
+            <p className="text-xs text-stone-300 font-sans max-w-sm leading-relaxed">
               {t.footer.desc}
             </p>
             <div className="flex items-center gap-2 text-[11px] font-mono text-stone-300">
@@ -56,11 +56,11 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Col 3: Navigation */}
-          <div className="md:col-span-3 space-y-2 text-xs font-mono">
-            <span className="text-[11px] uppercase tracking-[0.2em] text-[#d4a359] block mb-3 font-bold">
+          <nav aria-labelledby="rodape-navegacao" className="md:col-span-3 space-y-2 text-xs font-mono">
+            <span id="rodape-navegacao" className="text-[11px] uppercase tracking-[0.2em] text-[#d4a359] block mb-3 font-bold">
               {t.footer.navTitle}
             </span>
-            <ul className="space-y-2 text-stone-400">
+            <ul className="space-y-2 text-stone-300">
               <li><a href="#historia" className="hover:text-[#d4a359] transition-colors">{t.nav.history}</a></li>
               <li><a href="#clima-fusos" className="hover:text-[#d4a359] transition-colors">{t.nav.weather}</a></li>
               <li><a href="#capitulos" className="hover:text-[#d4a359] transition-colors">{t.nav.chapters}</a></li>
@@ -68,11 +68,11 @@ export const Footer: React.FC = () => {
               <li><a href="#alquimia" className="hover:text-[#d4a359] transition-colors">{t.nav.alchemy}</a></li>
               <li><a href="#votos" className="hover:text-[#d4a359] transition-colors">{t.nav.vows}</a></li>
             </ul>
-          </div>
+          </nav>
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-stone-400">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-stone-300">
           <div className="flex items-center gap-1.5">
             <span>{t.footer.craftedWithLove}</span>
             <strong className="text-white font-medium">Vinicius Silva & Tawan Kannika</strong>

@@ -97,7 +97,7 @@ export const ChaptersSection: React.FC = () => {
               </div>
 
               <div className="mt-8 pt-6 border-t border-[#d4a359]/15 flex items-center justify-between">
-                <span className="text-xs font-mono text-stone-400 group-hover:text-white transition-colors">
+                <span className="text-xs font-mono text-stone-300 group-hover:text-white transition-colors">
                   {t.chapters.preservedMemory}
                 </span>
                 <div className="w-9 h-9 rounded-full bg-[#07050b] border border-[#d4a359]/30 group-hover:bg-[#d4a359] group-hover:text-[#090710] text-[#d4a359] flex items-center justify-center transition-all duration-300 shadow-md">

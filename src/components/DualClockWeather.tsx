@@ -281,7 +281,7 @@ export const DualClockWeather: React.FC = () => {
                   :{spTime.seconds}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 capitalize mt-1 font-sans">
+              <p className="text-xs text-slate-300 capitalize mt-1 font-sans">
                 {spTime.date}
               </p>
             </div>
@@ -301,13 +301,13 @@ export const DualClockWeather: React.FC = () => {
           </div>
 
           {/* Micro Telemetry Bar */}
-          <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+          <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-300 font-mono">
             <div className="flex items-center gap-1">
               <Droplets className="w-3 h-3 text-sky-400" />
               <span>{t.clocks.humidity}: {spWeather.humidity}%</span>
             </div>
             <div className="flex items-center gap-1">
-              <Wind className="w-3 h-3 text-slate-400" />
+              <Wind className="w-3 h-3 text-slate-300" />
               <span>{t.clocks.wind}: {spWeather.windSpeed} km/h</span>
             </div>
             <div className="flex items-center gap-1 text-amber-400/80">
@@ -351,7 +351,7 @@ export const DualClockWeather: React.FC = () => {
                   :{bkkTime.seconds}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 capitalize mt-1 font-sans">
+              <p className="text-xs text-slate-300 capitalize mt-1 font-sans">
                 {bkkTime.date}
               </p>
             </div>
@@ -371,13 +371,13 @@ export const DualClockWeather: React.FC = () => {
           </div>
 
           {/* Micro Telemetry Bar */}
-          <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+          <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-300 font-mono">
             <div className="flex items-center gap-1">
               <Droplets className="w-3 h-3 text-sky-400" />
               <span>{t.clocks.humidity}: {bkkWeather.humidity}%</span>
             </div>
             <div className="flex items-center gap-1">
-              <Wind className="w-3 h-3 text-slate-400" />
+              <Wind className="w-3 h-3 text-slate-300" />
               <span>{t.clocks.wind}: {bkkWeather.windSpeed} km/h</span>
             </div>
             <div className="flex items-center gap-1 text-[#E5B869]/80">
@@ -393,7 +393,7 @@ export const DualClockWeather: React.FC = () => {
           <Clock className="w-4 h-4 text-[#E5B869]" />
           <span>{t.clocks.timeDelta}</span>
         </div>
-        <div className="flex items-center gap-2 text-slate-400 text-center sm:text-right">
+        <div className="flex items-center gap-2 text-slate-300 text-center sm:text-right">
           <Sparkles className="w-3.5 h-3.5 text-[#E5B869] animate-pulse" />
           <span>
             {spTime.hour >= 6 && spTime.hour < 18 ? t.clocks.poeticDay : t.clocks.poeticNight}
