@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { Heart, Globe, Sparkles, MessageCircle, Compass } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useLanguage } from '../context/LanguageContext';
 import { soundEngine } from '../audio/CinematicAudio';
-import saoPauloImg from '../assets/cities/sao-paulo.jpg';
-import bangkokImg from '../assets/cities/bangkok.jpg';
+import { bangkokImage, saoPauloImage } from '../data/images';
 
 export const StorySection: React.FC = () => {
   const { lang, t } = useLanguage();
@@ -24,14 +22,18 @@ export const StorySection: React.FC = () => {
     setHeartbeatActive(true);
     setHeartbeatCount(prev => prev + 1);
 
-    confetti({
-      particleCount: 45,
-      spread: 65,
-      origin: { y: 0.6 },
-      colors: ['#F43F5E', '#d4a359', '#10B981', '#FFFFFF'],
-      shapes: ['circle'],
-      scalar: 1.2
-    });
+    // canvas-confetti é carregado sob demanda (fora do bundle inicial)
+    import('canvas-confetti').then(({ default: confetti }) =>
+      confetti({
+        particleCount: 45,
+        spread: 65,
+        origin: { y: 0.6 },
+        colors: ['#F43F5E', '#d4a359', '#10B981', '#FFFFFF'],
+        shapes: ['circle'],
+        scalar: 1.2,
+        disableForReducedMotion: true,
+      })
+    );
 
     setTimeout(() => setHeartbeatActive(false), 800);
   };
@@ -75,9 +77,14 @@ export const StorySection: React.FC = () => {
                 {/* Retângulo Grande Panorâmico: São Paulo Skyline e Ponte Estaiada */}
                 <div className="relative w-full h-64 sm:h-72 lg:h-80 rounded-2xl overflow-hidden border-2 border-[#d4a359]/50 shadow-2xl mb-6 group-hover:border-[#d4a359] transition-all duration-700 bg-black/80">
                   <img
-                    src={saoPauloImg}
+                    src={saoPauloImage.src}
+                    srcSet={saoPauloImage.srcSet}
+                    sizes="(min-width: 1024px) 400px, 100vw"
+                    width={saoPauloImage.width}
+                    height={saoPauloImage.height}
                     alt="São Paulo - Ponte Estaiada e Skyline Iluminado"
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
@@ -108,7 +115,7 @@ export const StorySection: React.FC = () => {
 
               <div className="mt-6 pt-4 border-t border-[#d4a359]/20 flex items-center justify-between text-[11px] font-mono text-amber-300/90">
                 <span>COORD: 23° 33' S, 46° 38' W</span>
-                <span className="text-stone-400">AMÉRICA DO SUL</span>
+                <span className="text-stone-300">AMÉRICA DO SUL</span>
               </div>
             </div>
 
@@ -143,6 +150,7 @@ export const StorySection: React.FC = () => {
               {/* Heartbeat Sync Trigger with Real Lub-Dub Audio */}
               <div className="mt-8 pt-6 border-t border-[#d4a359]/25 flex flex-col items-center">
                 <button
+                  type="button"
                   onClick={handleHeartbeatSync}
                   className={`inline-flex items-center gap-2.5 px-7 py-3 rounded-full text-xs font-cinzel font-bold uppercase tracking-[0.15em] transition-all duration-300 border ${
                     heartbeatActive
@@ -168,9 +176,14 @@ export const StorySection: React.FC = () => {
                 {/* Retângulo Grande Panorâmico: Bangkok Templo Dourado e Rio Chao Phraya */}
                 <div className="relative w-full h-64 sm:h-72 lg:h-80 rounded-2xl overflow-hidden border-2 border-[#d4a359]/50 shadow-2xl mb-6 group-hover:border-[#d4a359] transition-all duration-700 bg-black/80">
                   <img
-                    src={bangkokImg}
+                    src={bangkokImage.src}
+                    srcSet={bangkokImage.srcSet}
+                    sizes="(min-width: 1024px) 400px, 100vw"
+                    width={bangkokImage.width}
+                    height={bangkokImage.height}
                     alt="Bangkok - Wat Arun e Rio Chao Phraya Iluminado"
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
@@ -201,7 +214,7 @@ export const StorySection: React.FC = () => {
 
               <div className="mt-6 pt-4 border-t border-[#d4a359]/20 flex items-center justify-between text-[11px] font-mono text-[#d4a359]">
                 <span>COORD: 13° 45' N, 100° 30' E</span>
-                <span className="text-stone-400">SUDESTE ASIÁTICO</span>
+                <span className="text-stone-300">SUDESTE ASIÁTICO</span>
               </div>
             </div>
           </div>
@@ -214,13 +227,15 @@ export const StorySection: React.FC = () => {
               <Sparkles className="w-4 h-4 text-[#d4a359]" />
               {t.story.dictionaryTitle}
             </span>
-            <span className="text-[11px] font-mono text-stone-400">{t.story.dictionarySub}</span>
+            <span className="text-[11px] font-mono text-stone-300">{t.story.dictionarySub}</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             {bilingualWords.map((item, idx) => (
               <button
                 key={idx}
+                type="button"
+                aria-pressed={selectedWord === idx}
                 onClick={() => setSelectedWord(idx)}
                 className={`p-3.5 rounded-xl border text-left transition-all duration-300 ${
                   selectedWord === idx

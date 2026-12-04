@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { hasFinePointer, isSmallScreen, prefersReducedMotion, startAnimationLoop } from '../lib/motion';
 
 interface HeartParticle {
   x: number;
@@ -19,17 +20,27 @@ export const FloatingHeartsCanvas: React.FC = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // Corações flutuantes são puramente decorativos: desligados com "reduzir movimento"
+    if (prefersReducedMotion()) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    const small = isSmallScreen();
+    const maxParticles = small ? 22 : 50;
+    const initialParticles = small ? 10 : 25;
+    // shadowBlur é caro; usamos um brilho menor em telas pequenas
+    const glow = small ? 0 : 10;
+
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
+    let resizeTimer: number | undefined;
     const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }, 150);
     };
     window.addEventListener('resize', handleResize);
 
@@ -67,7 +78,7 @@ export const FloatingHeartsCanvas: React.FC = () => {
 
       context.fillStyle = color;
       context.shadowColor = color;
-      context.shadowBlur = 10;
+      context.shadowBlur = glow;
       context.fill();
 
       context.restore();
@@ -91,7 +102,7 @@ export const FloatingHeartsCanvas: React.FC = () => {
 
     // Spawn on mouse move / touch
     const handlePointerMove = (e: MouseEvent) => {
-      if (Math.random() > 0.3) return; // throttle
+      if (Math.random() > 0.3 || particles.length >= maxParticles * 2) return; // throttle
       particles.push({
         x: e.clientX,
         y: e.clientY,
@@ -106,10 +117,12 @@ export const FloatingHeartsCanvas: React.FC = () => {
       });
     };
 
-    window.addEventListener('mousemove', handlePointerMove);
+    // Rastro de corações apenas em dispositivos com mouse
+    const trackPointer = hasFinePointer();
+    if (trackPointer) window.addEventListener('mousemove', handlePointerMove, { passive: true });
 
     // Initial pool
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < initialParticles; i++) {
       const p = {
         x: Math.random() * width,
         y: Math.random() * height,
@@ -131,7 +144,7 @@ export const FloatingHeartsCanvas: React.FC = () => {
       ctx.clearRect(0, 0, width, height);
 
       // Spawn periodic ambient hearts
-      if (frameCount % 45 === 0 && particles.length < 50) {
+      if (frameCount % 45 === 0 && particles.length < maxParticles) {
         spawnAmbientHeart();
       }
 
@@ -150,21 +163,23 @@ export const FloatingHeartsCanvas: React.FC = () => {
         drawHeart(ctx, p.x, p.y, p.size, p.color, p.rotation);
       }
 
-      animId = requestAnimationFrame(render);
+      ctx.globalAlpha = 1;
     };
 
-    render();
+    const stopLoop = startAnimationLoop(render);
 
     return () => {
-      cancelAnimationFrame(animId);
+      stopLoop();
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handlePointerMove);
+      if (trackPointer) window.removeEventListener('mousemove', handlePointerMove);
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-30 opacity-60 mix-blend-screen"
     />
   );

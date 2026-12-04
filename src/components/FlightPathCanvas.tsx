@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Plane, Compass, Sparkles } from 'lucide-react';
+import { Plane } from 'lucide-react';
+import { cappedDpr, prefersReducedMotion, startAnimationLoop } from '../lib/motion';
 
 export const FlightPathCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -10,19 +11,23 @@ export const FlightPathCanvas: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
-    let t = 0;
+    const reducedMotion = prefersReducedMotion();
+    let t = reducedMotion ? 0.5 : 0;
+    let w = 800;
+    const h = 240;
 
+    // Canvas nítido em telas de alta densidade, com DPR limitado a 2
     const resize = () => {
-      canvas.width = canvas.parentElement?.clientWidth || 800;
-      canvas.height = 240;
+      const dpr = cappedDpr(2);
+      w = canvas.parentElement?.clientWidth || 800;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion) render();
     };
-    resize();
-    window.addEventListener('resize', resize);
 
     const render = () => {
-      const w = canvas.width;
-      const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
       // Coordinates on canvas
@@ -52,7 +57,7 @@ export const FlightPathCanvas: React.FC = () => {
       ctx.restore();
 
       // Current airplane position along quadratic bezier
-      t = (t + 0.003) % 1;
+      if (!reducedMotion) t = (t + 0.003) % 1;
       const ax = (1 - t) * (1 - t) * p1.x + 2 * (1 - t) * t * ctrl.x + t * t * p2.x;
       const ay = (1 - t) * (1 - t) * p1.y + 2 * (1 - t) * t * ctrl.y + t * t * p2.y;
 
@@ -92,14 +97,16 @@ export const FlightPathCanvas: React.FC = () => {
       ctx.beginPath();
       ctx.arc(p2.x, p2.y, 12 + Math.cos(t * 15) * 3, 0, Math.PI * 2);
       ctx.stroke();
-
-      animId = requestAnimationFrame(render);
     };
 
-    render();
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Pausa quando o canvas sai da tela ou a aba fica oculta
+    const stopLoop = reducedMotion ? () => {} : startAnimationLoop(render, { observe: canvas });
 
     return () => {
-      cancelAnimationFrame(animId);
+      stopLoop();
       window.removeEventListener('resize', resize);
     };
   }, []);
@@ -126,9 +133,14 @@ export const FlightPathCanvas: React.FC = () => {
         </div>
       </div>
 
-      <canvas ref={canvasRef} className="w-full block" />
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="Animação da rota de voo entre São Paulo (GRU) e Bangkok (BKK)"
+        className="w-full block"
+      />
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-2 border-t border-white/5">
+      <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 pt-2 border-t border-white/5">
         <span>Origem: São Paulo (Guarulhos)</span>
         <span className="text-white font-medium">Tempo de Voo Típico: ~24h</span>
         <span>Destino: Bangkok (Suvarnabhumi)</span>

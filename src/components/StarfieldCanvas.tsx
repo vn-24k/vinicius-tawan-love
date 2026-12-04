@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { isSmallScreen, prefersReducedMotion, startAnimationLoop } from '../lib/motion';
 
 // Starfield Canvas do Arsenal (inspirado no Starfield-Scroll-Animation)
 // Gera estrelas e partículas celestes com física suave de deslocamento cósmico
@@ -20,18 +21,23 @@ export const StarfieldCanvas: React.FC<{ intensity?: number }> = ({ intensity = 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    const reducedMotion = prefersReducedMotion();
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
     let centerX = width / 2;
     let centerY = height / 2;
 
+    // Redimensiona com debounce (evita recriar o buffer a cada pixel de resize/scroll no mobile)
+    let resizeTimer: number | undefined;
     const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      centerX = width / 2;
-      centerY = height / 2;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        centerX = width / 2;
+        centerY = height / 2;
+        if (reducedMotion) render();
+      }, 150);
     };
 
     window.addEventListener('resize', handleResize);
@@ -44,7 +50,8 @@ export const StarfieldCanvas: React.FC<{ intensity?: number }> = ({ intensity = 
       [216, 180, 254], // Soft Cosmic Lavender #D8B4FE
     ];
 
-    const starCount = Math.floor(220 * intensity);
+    // Menos estrelas em telas pequenas para reduzir o custo por frame
+    const starCount = Math.floor((isSmallScreen() ? 90 : 220) * intensity);
     const stars: Star[] = [];
 
     for (let i = 0; i < starCount; i++) {
@@ -65,7 +72,7 @@ export const StarfieldCanvas: React.FC<{ intensity?: number }> = ({ intensity = 
 
       for (let i = 0; i < stars.length; i++) {
         const star = stars[i];
-        star.offset += star.speed;
+        if (!reducedMotion) star.offset += star.speed;
         if (star.offset > 1) {
           star.offset = 0.02;
           const angle = Math.random() * Math.PI * 2;
@@ -100,14 +107,15 @@ export const StarfieldCanvas: React.FC<{ intensity?: number }> = ({ intensity = 
         ctx.lineTo(x, y);
         ctx.stroke();
       }
-
-      animId = requestAnimationFrame(render);
     };
 
-    render();
+    // Com "reduzir movimento" ativo, desenha um único quadro estático
+    const stopLoop = reducedMotion ? () => {} : startAnimationLoop(render);
+    if (reducedMotion) render();
 
     return () => {
-      cancelAnimationFrame(animId);
+      stopLoop();
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
     };
   }, [intensity]);
@@ -115,6 +123,7 @@ export const StarfieldCanvas: React.FC<{ intensity?: number }> = ({ intensity = 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-0 opacity-35 mix-blend-screen"
     />
   );
